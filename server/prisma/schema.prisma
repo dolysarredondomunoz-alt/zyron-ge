@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  LEADER
+  ADVISOR
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  INTERESTED
+  NEGOTIATION
+  CLIENT
+  LOST
+}
+
+enum ConversationStatus {
+  OPEN
+  CLOSED
+  TRANSFERRED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+model User {
+  id         String    @id @default(uuid())
+  email      String    @unique
+  name       String?
+  phone      String?
+  password   String
+  role       Role      @default(ADVISOR)
+  sponsorId  String?
+  sponsor    User?     @relation("UserSponsor", fields: [sponsorId], references: [id])
+  sponsorees User[]    @relation("UserSponsor")
+  memberships TeamMembership[]
+  leads      Lead[]    @relation("AssignedLeads")
+  convertedLeads Lead[] @relation("ConvertedLeads")
+  teamsLed   Team[]    @relation("TeamLeader")
+  activities LeadActivity[]
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Team {
+  id         String           @id @default(uuid())
+  name       String
+  leaderId   String?
+  leader     User?            @relation("TeamLeader", fields: [leaderId], references: [id])
+  memberships TeamMembership[]
+  createdAt  DateTime         @default(now())
+}
+
+model TeamMembership {
+  id        String   @id @default(uuid())
+  teamId    String
+  team      Team     @relation(fields: [teamId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  roleInTeam String?
+  joinedAt  DateTime @default(now())
+  @@unique([teamId, userId])
+}
+
+model LeadSource {
+  id        String   @id @default(uuid())
+  name      String
+  medium    String?
+  meta      Json?
+  createdAt DateTime @default(now())
+  leads     Lead[]   @relation("LeadSourceLeads")
+}
+
+model Lead {
+  id             String        @id @default(uuid())
+  name           String?
+  phone          String?
+  email          String?
+  sourceId       String?
+  source         LeadSource?   @relation("LeadSourceLeads", fields: [sourceId], references: [id])
+  assignedToId   String?
+  assignedTo     User?         @relation("AssignedLeads", fields: [assignedToId], references: [id])
+  status         LeadStatus    @default(NEW)
+  priority       Int           @default(0)
+  notes          String?
+  lostReason     String?
+  convertedAt    DateTime?
+  convertedById  String?
+  convertedBy    User?         @relation("ConvertedLeads", fields: [convertedById], references: [id])
+  activities     LeadActivity[]
+  conversations  Conversation[]
+  followUps      FollowUp[]
+  customer       Customer?     @relation("LeadToCustomer")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  @@index([status, createdAt])
+  @@index([assignedToId, status])
+}
+
+model LeadActivity {
+  id        String   @id @default(uuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  type      String
+  content   String?
+  meta      Json?
+  createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id                String             @id @default(uuid())
+  leadId            String
+  lead              Lead               @relation(fields: [leadId], references: [id])
+  channel           String
+  externalId        String?
+  status            ConversationStatus @default(OPEN)
+  contextSnapshot   Json?
+  lastMessageAt     DateTime?
+  messages          Message[]
+  createdAt         DateTime           @default(now())
+  @@index([leadId, lastMessageAt])
+}
+
+enum SenderType {
+  AI
+  USER
+  AGENT
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         SenderType
+  senderId       String?
+  content        String
+  attachments    Json?
+  intent         String?
+  emotion        String?
+  meta           Json?
+  createdAt      DateTime @default(now())
+}
+
+model FollowUp {
+  id        String   @id @default(uuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id])
+  template  String
+  nextAt    DateTime
+  cadence   Json?
+  attempts  Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  sku         String   @unique
+  name        String
+  description String?
+  price       Float
+  active      Boolean  @default(true)
+  items       OrderItem[]
+  createdAt   DateTime @default(now())
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  leadId    String?  @unique
+  lead      Lead?    @relation("LeadToCustomer", fields: [leadId], references: [id])
+  name      String?
+  phone     String?
+  email     String?
+  orders    Order[]
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id         String      @id @default(uuid())
+  customerId String
+  customer   Customer    @relation(fields: [customerId], references: [id])
+  total      Float
+  status     OrderStatus @default(PENDING)
+  items      OrderItem[]
+  createdAt  DateTime    @default(now())
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+}
+

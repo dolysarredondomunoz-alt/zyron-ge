@@ -1,0 +1,75 @@
+:root {
+  /* Colors */
+  --color-bg: #07070f;
+  --color-surface: #13131f;
+  --color-surface-elevated: #171728;
+  --color-surface-soft: rgba(255, 255, 255, 0.04);
+  --color-border: rgba(255, 255, 255, 0.10);
+  --color-border-strong: rgba(255, 255, 255, 0.18);
+  --color-text: #f7f7fb;
+  --color-text-muted: #b9bbcd;
+  --color-text-subtle: rgba(255, 255, 255, 0.68);
+  --color-primary: #ff3f55;
+  --color-primary-soft: rgba(255, 63, 85, 0.14);
+  --color-accent: #ff8e7f;
+  --color-success: #24d39a;
+  --color-warning: #ffb25f;
+  --color-error: #ff5f6f;
+  --color-info: #74c7ff;
+
+  /* Spacing */
+  --space-xxs: 0.25rem;
+  --space-xs: 0.55rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4.5rem;
+
+  /* Radii */
+  --radius-1: 14px;
+  --radius-2: 24px;
+  --radius-3: 32px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-family-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --text-xs: 0.78rem;
+  --text-sm: 0.92rem;
+  --text-base: 1rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.28rem;
+  --text-2xl: 1.7rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-black: 900;
+
+  /* Shadows */
+  --shadow-soft: 0 20px 55px rgba(0, 0, 0, 0.22);
+  --shadow-medium: 0 30px 95px rgba(0, 0, 0, 0.28);
+  --shadow-strong: 0 40px 140px rgba(0, 0, 0, 0.36);
+  --shadow-outline: 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  /* Glow */
+  --glow-soft: 0 0 18px rgba(255, 63, 85, 0.18);
+  --glow-medium: 0 0 28px rgba(255, 63, 85, 0.24);
+  --glow-strong: 0 0 64px rgba(255, 63, 85, 0.34);
+
+  /* Durations */
+  --duration-fast: 170ms;
+  --duration-base: 240ms;
+  --duration-slow: 360ms;
+  --duration-hero: 520ms;
+
+  /* Blur */
+  --blur-soft: blur(10px);
+  --blur-strong: blur(18px);
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #ff3f55 0%, #d11f2d 48%, #8f0f1f 100%);
+  --gradient-surface: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 70%);
+  --gradient-glow: radial-gradient(circle at top left, rgba(255, 63, 85, 0.22), transparent 28%);
+}
